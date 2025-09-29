@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Complaints - Login</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#137fec",
+            "background-light": "#f6f7f8",
+            "background-dark": "#101922",
+          },
+          fontFamily: {
+            "display": ["Inter", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #e0e6ed 0%, #ffffff 100%) !important;
+      min-height: 100vh;
+      color: #1e293b;
+      font-family: 'Poppins', 'Inter', sans-serif;
+      font-weight: 400;
+    }
+    .dark body {
+      background: linear-gradient(135deg, #101922 0%, #080c10 100%) !important;
+      color: #f8fafc;
+      font-family: 'Poppins', 'Inter', sans-serif;
+      font-weight: 400;
+    }
+    .hidden { display: none; }
+    .error-message {
+      color: #ef4444;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+    .success-message {
+      color: #10b981;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+    .glass-card {
+      background-color: rgba(255,255,255,0.4);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.3);
+      box-shadow: 0 8px 32px 0 rgba(0,0,0,0.15);
+      border-radius: 1.5rem;
+      transition: all 0.3s ease-in-out;
+    }
+    .dark .glass-card {
+      background-color: rgba(30,41,59,0.6);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 8px 32px 0 rgba(0,0,0,0.4);
+    }
+    .glass-card:hover {
+      box-shadow: 0 16px 40px 0 rgba(0,0,0,0.2);
+      transform: translateY(-2px);
+    }
+    .dark .glass-card:hover {
+      box-shadow: 0 16px 40px 0 rgba(0,0,0,0.5);
+    }
+    .logo-header {
+      height: 3.5rem;
+      width: 3.5rem;
+      min-width: 3.5rem;
+      transition: all 0.3s;
+      margin-right: 1rem;
+      user-select: none;
+    }
+    @media (max-width: 767px) {
+      .logo-header {
+        height: 2.2rem;
+        width: 2.2rem;
+        min-width: 2.2rem;
+        margin-right: 0.75rem;
+      }
+    }
+    h1.font-display {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      letter-spacing: 0.03em;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display">
+  <div class="flex flex-col items-center justify-center min-h-screen p-4">
+    <!-- header removed for minimal login page -->
+    <div class="w-full max-w-sm mx-auto glass-card p-8">
+      <!-- Login Form -->
+      <div id="login-form">
+        <div class="text-center mb-8">
+          <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Welcome back</h2>
+          <p class="text-gray-500 dark:text-gray-400 mt-2">Please enter your details to sign in.</p>
+        </div>
+        <form id="login" class="space-y-6">
+          <div>
+            <label class="sr-only" for="login-email">Email</label>
+            <input class="form-input w-full px-4 py-3 rounded-lg bg-gray-200 dark:bg-gray-800 border-transparent focus:border-primary focus:bg-white dark:focus:bg-gray-900 focus:ring-0 text-gray-900 dark:text-white" id="login-email" name="email" placeholder="Email" type="email" required/>
+          </div>
+          <div>
+            <label class="sr-only" for="login-password">Password</label>
+            <input class="form-input w-full px-4 py-3 rounded-lg bg-gray-200 dark:bg-gray-800 border-transparent focus:border-primary focus:bg-white dark:focus:bg-gray-900 focus:ring-0 text-gray-900 dark:text-white" id="login-password" name="password" placeholder="Password" type="password" required/>
+          </div>
+          <div id="login-error" class="error-message hidden"></div>
+          <div>
+            <button class="w-full bg-primary text-white font-bold py-3 px-4 rounded-xl hover:bg-opacity-90 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" type="submit">
+              Log In
+            </button>
+          </div>
+        </form>
+        <div class="my-4 flex items-center justify-center">
+          <span class="text-gray-400 text-xs">or</span>
+        </div>
+        <button id="google-login" class="w-full flex items-center justify-center gap-2 bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 text-gray-700 dark:text-gray-200 font-bold py-3 px-4 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 mb-2">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5"> Sign in with Google
+        </button>
+        <div class="text-center mt-6">
+          <a class="text-sm text-primary hover:underline cursor-pointer" id="show-register">
+            Don't have an account? Register
+          </a>
+        </div>
+      </div>
+
+      <!-- 2FA Code Form -->
+      <div id="code-form" class="hidden">
+        <div class="text-center mb-8">
+          <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Verification</h2>
+          <p class="text-gray-500 dark:text-gray-400 mt-2">Enter the code sent to your email</p>
+        </div>
+        <form id="verify-code-form" class="space-y-6">
+          <div>
+            <input class="form-input w-full px-4 py-3 rounded-lg bg-gray-200 dark:bg-gray-800 border-transparent focus:border-primary focus:bg-white dark:focus:bg-gray-900 focus:ring-0 text-gray-900 dark:text-white" id="code-input" name="code" placeholder="Enter code" type="text" required maxlength="6"/>
+          </div>
+          <div id="code-error" class="error-message hidden"></div>
+          <div>
+            <button class="w-full bg-primary text-white font-bold py-3 px-4 rounded-xl hover:bg-opacity-90 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" type="submit">
+              Verify
+            </button>
+          </div>
+        </form>
+      </div>
+      
+      <!-- Registration Form -->
+  <div id="register-form" class="hidden">
+        <div class="text-center mb-8">
+          <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Create Account</h2>
+          <p class="text-gray-500 dark:text-gray-400 mt-2">Please enter your details to create an account.</p>
+        </div>
+        <form id="register" class="space-y-6">
+          <div>
+            <label class="sr-only" for="register-email">Email</label>
+            <input class="form-input w-full px-4 py-3 rounded-lg bg-gray-200 dark:bg-gray-800 border-transparent focus:border-primary focus:bg-white dark:focus:bg-gray-900 focus:ring-0 text-gray-900 dark:text-white" id="register-email" name="email" placeholder="Email" type="email" required/>
+          </div>
+          <div>
+            <label class="sr-only" for="register-password">Password</label>
+            <input class="form-input w-full px-4 py-3 rounded-lg bg-gray-200 dark:bg-gray-800 border-transparent focus:border-primary focus:bg-white dark:focus:bg-gray-900 focus:ring-0 text-gray-900 dark:text-white" id="register-password" name="password" placeholder="Password" type="password" required minlength="6"/>
+          </div>
+          <div>
+            <label class="sr-only" for="confirm-password">Confirm Password</label>
+            <input class="form-input w-full px-4 py-3 rounded-lg bg-gray-200 dark:bg-gray-800 border-transparent focus:border-primary focus:bg-white dark:focus:bg-gray-900 focus:ring-0 text-gray-900 dark:text-white" id="confirm-password" name="confirm-password" placeholder="Confirm Password" type="password" required/>
+          </div>
+          <div id="register-error" class="error-message hidden"></div>
+          <div id="register-success" class="success-message hidden"></div>
+          <div>
+            <button class="w-full bg-primary text-white font-bold py-3 px-4 rounded-xl hover:bg-opacity-90 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" type="submit">
+              Register
+            </button>
+          </div>
+        </form>
+        <div class="text-center mt-6">
+          <a class="text-sm text-primary hover:underline cursor-pointer" id="show-login">
+            Already have an account? Sign In
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyABR63hhGwsSbghhEJyfj-SSs4RiOWWQGg",
+      authDomain: "zhaloba-a8599.firebaseapp.com",
+      projectId: "zhaloba-a8599",
+      storageBucket: "zhaloba-a8599.firebasestorage.app",
+      messagingSenderId: "693517503651",
+      appId: "1:693517503651:web:29084f33599717ec0cc316",
+      measurementId: "G-KGD3BJ6JEC"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // DOM elements
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const showRegisterLink = document.getElementById('show-register');
+    const showLoginLink = document.getElementById('show-login');
+    const loginError = document.getElementById('login-error');
+    const registerError = document.getElementById('register-error');
+    const registerSuccess = document.getElementById('register-success');
+
+    // Toggle between login and register forms
+    showRegisterLink.addEventListener('click', () => {
+      loginForm.classList.add('hidden');
+      registerForm.classList.remove('hidden');
+      clearMessages();
+    });
+
+    showLoginLink.addEventListener('click', () => {
+      registerForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+      clearMessages();
+    });
+
+    // Clear error/success messages
+    function clearMessages() {
+      loginError.classList.add('hidden');
+      registerError.classList.add('hidden');
+      registerSuccess.classList.add('hidden');
+    }
+
+    // Email verification after login
+    function showVerifyEmail(user) {
+      document.getElementById('login-form').classList.add('hidden');
+      let verifyDiv = document.getElementById('verify-email-div');
+      if (!verifyDiv) {
+        verifyDiv = document.createElement('div');
+        verifyDiv.id = 'verify-email-div';
+        verifyDiv.className = 'glass-card p-8 mt-8 text-center';
+        verifyDiv.innerHTML = `
+          <h2 class="text-2xl font-bold mb-4 text-gray-800 dark:text-white">Email verification required</h2>
+          <p class="mb-4 text-gray-600 dark:text-gray-300">Please confirm your email address to continue.<br>We have sent a verification link to <b>${user.email}</b>.</p>
+          <button id="resend-verification" class="bg-primary text-white px-4 py-2 rounded-xl font-bold hover:bg-opacity-90 transition">Resend Email</button>
+        `;
+        document.querySelector('.flex.flex-col.items-center').appendChild(verifyDiv);
+      }
+      document.getElementById('resend-verification').onclick = function() {
+        user.sendEmailVerification().then(() => {
+          alert('Verification email sent again!');
+        });
+      };
+    }
+
+    // Handle login form submission
+    document.getElementById('login').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearMessages();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      auth.signInWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          const user = userCredential.user;
+          if (user.providerData[0]?.providerId === 'password' && !user.emailVerified) {
+            showVerifyEmail(user);
+            user.sendEmailVerification();
+            return;
+          }
+          window.location.href = 'dashboard.html';
+        })
+        .catch((error) => {
+          const errorCode = error.code;
+          loginError.textContent = getErrorMessage(errorCode);
+          loginError.classList.remove('hidden');
+        });
+    });
+
+    // Google login
+    document.getElementById('google-login').addEventListener('click', function() {
+      clearMessages();
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider)
+        .then((result) => {
+          // Google вход успешен — email уже подтверждён
+          window.location.href = 'dashboard.html';
+        })
+        .catch((error) => {
+          loginError.textContent = getErrorMessage(error.code);
+          loginError.classList.remove('hidden');
+        });
+    });
+
+    // Handle registration form submission
+    document.getElementById('register').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearMessages();
+      const email = document.getElementById('register-email').value;
+      const password = document.getElementById('register-password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+      if (password !== confirmPassword) {
+        registerError.textContent = 'Passwords do not match.';
+        registerError.classList.remove('hidden');
+        return;
+      }
+      auth.createUserWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          const user = userCredential.user;
+          user.sendEmailVerification().then(() => {
+            // Сразу показываем окно подтверждения email
+            document.getElementById('register-form').classList.add('hidden');
+            showVerifyEmail(user);
+          });
+        })
+        .catch((error) => {
+          const errorCode = error.code;
+          registerError.textContent = getErrorMessage(errorCode);
+          registerError.classList.remove('hidden');
+        });
+    });
+
+    // Helper function to convert Firebase error codes to user-friendly messages
+    function getErrorMessage(errorCode) {
+      switch (errorCode) {
+        case 'auth/invalid-email':
+          return 'Invalid email address.';
+        case 'auth/user-disabled':
+          return 'This account has been disabled.';
+        case 'auth/user-not-found':
+          return 'No account found with this email.';
+        case 'auth/wrong-password':
+          return 'Incorrect password.';
+        case 'auth/email-already-in-use':
+          return 'An account with this email already exists.';
+        case 'auth/weak-password':
+          return 'Password is too weak. Please use at least 6 characters.';
+        case 'auth/network-request-failed':
+          return 'Network error. Please check your connection.';
+        default:
+          return 'An error occurred. Please try again.';
+      }
+    }
+
+    // Check if user is already logged in
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        if (user.providerData[0]?.providerId === 'password' && !user.emailVerified) {
+          showVerifyEmail(user);
+          user.sendEmailVerification();
+          return;
+        }
+        window.location.href = 'dashboard.html';
+      }
+    });
+  </script>
+</body>
+</html>
